@@ -1,6 +1,42 @@
+<script setup> 
+  import Nav from '@/views/Layout/components/nav.vue'
+  import Footer from '@/views/Layout/components/footer.vue'
+  import Header from '@/views/Layout/components/Header.vue'
+  import Fixed from '@/views/Layout/components/Fixed.vue'
+  import {onMounted} from 'vue'
+
+  //触发获取导航列表的action
+  import {useCategoryStore} from '@/stores/category'
+  const categoryStore = useCategoryStore()
+  onMounted(()=>{
+    categoryStore.fetchCategory()
+  })  
+</script>
+
+
 <template>
-  <div>
-    我是首页
-    <RouterView/>
-  </div>
+    <div class="layout-container">
+      <Fixed/>
+      <Nav/>
+      <Header/>
+      <main class="main-content">
+        <RouterView/>
+      </main>
+      <Footer/>
+    </div>
 </template>
+
+<style lang="scss" scoped>
+.layout-container {
+  // 关键：使用 min-height 而非 height，实现 Sticky Footer 效果
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-content {
+  // flex: 1 让内容区自动占据剩余空间，把 footer 挤到底部
+  flex: 1;
+  width: 100%;
+}
+</style>
