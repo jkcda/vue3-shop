@@ -6,7 +6,7 @@ import {ref} from 'vue'
 const bannerList =ref([])
 const fetchBanner =async ()=>{
     const res=bannerList.value = await getBanner()
-    console.log(res.data)
+    //console.log(res.data)
     bannerList.value  = res.data.result
 }
 onMounted(()=>{
