@@ -3,20 +3,6 @@ import { useScroll } from '@vueuse/core'
 const {y} =useScroll(window)
 import { useCategoryStore } from '@/stores/category'
 
-// const categoryList = ref([])
-
-// const fetchCategory = async () =>{
-//     const res = await getCategoryAPI()
-//     console.log(res.data.result)
-//     // 在函数内部更新响应式变量的值
-//     categoryList.value = res.data.result
-// }
-
-// onMounted(()=>{
-//     fetchCategory()
-// })
-//拿到分类数据
-// 从 store 中获取分类列表
 const  category=useCategoryStore()
 </script>
 
@@ -30,7 +16,7 @@ const  category=useCategoryStore()
           <RouterLink to="/">首页</RouterLink>
         </li>
         <li class="home" v-for="item in category.categoryList" :key="item.id">
-          <RouterLink to="/">{{item.name}}</RouterLink>
+          <RouterLink :to="`/category/${item.id}`" active-class="active">{{item.name}}</RouterLink>
         </li>
       </ul>
 

@@ -20,7 +20,9 @@
       <Nav/>
       <Header/>
       <main class="main-content">
-        <RouterView/>
+        <!-- 添加key破坏复用机制 强制销毁重置 -->
+        <!-- <RouterView :key="$route.fullPath"/> -->
+        <RouterView />
       </main>
       <Footer/>
     </div>
