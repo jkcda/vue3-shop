@@ -11,7 +11,7 @@ export function useCategory(){
     const getCategory = async (id = route.params.id)=>{
     const res = await getCategoryAPI(id)
     categoryData.value = res.data.result
-    console.log(res)
+    //console.log(res)
     
 }
 //目标路由参数变化时，可以把分类数据接口重新发送,to能够获取最新的路由参数
