@@ -2,6 +2,8 @@
 import { getDetail } from '@/apis/detail'
 import { ref, onMounted } from 'vue'
 import {useRoute} from 'vue-router'
+import DetailHot from './components/DetailHot.vue'
+import ImgView from '@/components/ImgView/index.vue'
 const route = useRoute()
 const goods = ref({})
 const getGoods= async ()=>{
@@ -36,7 +38,7 @@ onMounted(()=>{
           <div class="goods-info">
             <div class="media">
               <!-- 图片预览区 -->
-
+              <ImgView/>
               <!-- 统计数量 -->
               <ul class="goods-sales">
                 <li>
@@ -117,9 +119,12 @@ onMounted(()=>{
                 </div>
               </div>
             </div>
-            <!-- 24热榜+专题推荐 -->
+            <!-- 24 热榜 + 专题推荐 -->
             <div class="goods-aside">
-
+              <!-- 24 热榜 -->
+              <DetailHot :Type="1" />
+              <!-- 周 -->
+              <DetailHot :Type="2" />
             </div>
           </div>
         </div>
