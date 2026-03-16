@@ -1,29 +1,35 @@
   <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useUserStore } from '@/stores/user'
 
+
+
+const router = useRouter()
+const userStore = useUserStore()
 
 
 
 //表单校验（账户名和密码）
 // 1.准备表单对象
-const form =ref({
-    account:'',
-    password:'',
-    agree:true
+const form = ref({
+    account: 'heima282',
+    password: 'hm#qd@23!',
+    agree: true
 })
 // 2.规则对象
 const rules = {
-    account:[{required:true,message:'请输入账户名',trigger:'blur'},],
-    password:[{required:true,message:'请输入密码',trigger:'blur'},
-        {min:6,max:14,message:'请输入6位以上的密码',trigger:'blur'}],
-    agree:[{
-      validator:(rule,value,callback)=>{
+    account: [{ required: true, message: '请输入账户名', trigger: 'blur' },],
+    password: [{ required: true, message: '请输入密码', trigger: 'blur' },
+        { min: 6, max: 14, message: '请输入6位以上的密码', trigger: 'blur' }],
+    agree: [{
+      validator: (rule, value, callback) => {
         // 自定义逻辑
         // 勾选通过 button，则通过
         // 未勾选通过 button，则不通过
-        if(value){
+        if (value) {
           callback()
-        }else{
+        } else {
           callback(new Error('请勾选同意隐私条款和服务条款'))
         }
       }
@@ -31,12 +37,16 @@ const rules = {
 }
 // 3.获取表单实例
 const formRef = ref(null)
-const handleLogin = ()=>{
+const handleLogin = () => {
+  const { account, password } = form.value
   //调用实例方法
-  formRef.value.validate((valid)=>{
+  formRef.value.validate(async (valid) => {
     //valid:所有表单都通过校验 才为true
-    if(valid){
-      console.log('登录成功')
+    if (valid) {
+      await userStore.getUserInfo({ account, password })
+      // console.log(userStore.userInfo)
+        ElMessage({ type: 'success', message: '登录成功' })
+        router.replace({ path: '/' })
     }
   })
 }

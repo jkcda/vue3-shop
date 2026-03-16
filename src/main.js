@@ -1,5 +1,5 @@
 
-
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 //引入初始化样式
@@ -10,8 +10,10 @@ import { lazyPlugin } from '@/direvtives/index'
 import { componentsPlugin } from '@/components/index'
 
 const app = createApp(App)
-
-app.use(createPinia())
+const pinia = createPinia()
+//注册持久化插件
+pinia.use(piniaPluginPersistedstate)
+app.use(pinia)
 app.use(router)
 app.use(lazyPlugin)
 app.use(componentsPlugin)
