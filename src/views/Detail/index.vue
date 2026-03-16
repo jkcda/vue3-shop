@@ -3,8 +3,6 @@ import { getDetail } from '@/apis/detail'
 import { ref, onMounted } from 'vue'
 import {useRoute} from 'vue-router'
 import DetailHot from './components/DetailHot.vue'
-import ImgView from '@/components/ImgView/index.vue'
-import XthSku from '@/components/XtxSku/index.vue'
 const route = useRoute()
 const goods = ref({})
 const getGoods= async ()=>{
@@ -88,7 +86,7 @@ onMounted(()=>{
                 </dl>
               </div>
               <!-- sku组件 -->
-              <XthSku :goods="goods"/>
+              <Sku :goods="goods"/>
               <!-- 数据组件 -->
 
               <!-- 按钮组件 -->
