@@ -1,4 +1,4 @@
-<script setup>
+  <script setup>
 import { ref } from 'vue'
 
 
@@ -8,21 +8,46 @@ import { ref } from 'vue'
 // 1.准备表单对象
 const form =ref({
     account:'',
-    password:''
+    password:'',
+    agree:true
 })
 // 2.规则对象
 const rules = {
     account:[{required:true,message:'请输入账户名',trigger:'blur'},],
     password:[{required:true,message:'请输入密码',trigger:'blur'},
-        {min:6,max:14,message:'请输入6位以上的密码',trigger:'blur'}]
+        {min:6,max:14,message:'请输入6位以上的密码',trigger:'blur'}],
+    agree:[{
+      validator:(rule,value,callback)=>{
+        // 自定义逻辑
+        // 勾选通过 button，则通过
+        // 未勾选通过 button，则不通过
+        if(value){
+          callback()
+        }else{
+          callback(new Error('请勾选同意隐私条款和服务条款'))
+        }
+      }
+    }]
 }
-
-
+// 3.获取表单实例
+const formRef = ref(null)
+const handleLogin = ()=>{
+  //调用实例方法
+  formRef.value.validate((valid)=>{
+    //valid:所有表单都通过校验 才为true
+    if(valid){
+      console.log('登录成功')
+    }
+  })
+}
+// 1.用户名和密码只需要通过简单的配置
+// 2.同意协议 自定义规则 validator:(rule,value,callback)=>{}
+// 3.统一校验通过调用form实例的方法validate()=>true
 </script>
 
 
 <template>
-  <div>
+  <div class ="login">
     <header class="login-header">
       <div class="container m-top-20">
         <h1 class="logo">
@@ -42,7 +67,7 @@ const rules = {
         </nav>
         <div class="account-box">
           <div class="form">
-            <el-form :model="form" :rules="rules" label-position="right" label-width="60px"
+            <el-form ref="formRef" :model="form" :rules="rules" label-position="right" label-width="60px"
               status-icon>
               <el-form-item prop="account" label="账户">
                 <el-input v-model="form.account"/>
@@ -50,12 +75,12 @@ const rules = {
               <el-form-item prop="password" label="密码">
                 <el-input v-model="form.password"/>
               </el-form-item>
-              <el-form-item label-width="22px">
-                <el-checkbox  size="large">
+              <el-form-item prop="agree" label-width="22px">
+                <el-checkbox  size="large" v-model="form.agree">
                   我已同意隐私条款和服务条款
                 </el-checkbox>
               </el-form-item>
-              <el-button size="large" class="subBtn">点击登录</el-button>
+              <el-button size="large" class="subBtn" @click="handleLogin">点击登录</el-button>
             </el-form>
           </div>
         </div>
@@ -80,6 +105,11 @@ const rules = {
 </template>
 
 <style scoped lang='scss'>
+.login{
+    min-height:100vh;
+    display: flex;
+    flex-direction: column;
+}
 .login-header {
   background: #fff;
   border-bottom: 1px solid #e4e4e4;
@@ -125,8 +155,8 @@ const rules = {
 }
 
 .login-section {
+    flex: 1;
   background: url('@/assets/images/login-bg.png') no-repeat center / cover;
-  height: 488px;
   position: relative;
 
   .wrapper {
@@ -161,8 +191,10 @@ const rules = {
 }
 
 .login-footer {
+
   padding: 30px 0 50px;
   background: #fff;
+  
 
   p {
     text-align: center;
