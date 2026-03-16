@@ -8,8 +8,8 @@ export const useUserStore = defineStore('user', () => {
     //  2.定义获取接口数据的 action 函数
         const getUserInfo = async ({account,password})=>{
           const res= await  loginAPI({account,password})
-          userInfo.value = res.data
-          console.log(res.data)
+          userInfo.value = res.data.result
+          console.log(res.data.result)
         }
     // 3.return state 和 action
     return{userInfo,getUserInfo}
