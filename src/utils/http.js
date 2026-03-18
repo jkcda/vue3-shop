@@ -1,7 +1,7 @@
 //axios基础的封装
 import axios from 'axios'
 import {useUserStore} from '@/stores/user'
-
+import router from '@/router'
 const httpInstance = axios.create({
     baseURL:'https://pcapi-xiaotuxian-front-devtest.itheima.net',
     timout:5000
@@ -33,6 +33,16 @@ httpInstance.interceptors.response.use(function (response) {
     // 超出 2xx 范围的状态码都会触发该函数。
     // 对响应错误做点什么
     ElMessage({type:'warning',message:error.response.data.message})
+    // 401处理
+    // 清楚数据
+    // 跳转到登录页
+    console.log(error)
+    if(error.response.status === 401){
+      const userStore = useUserStore()
+      userStore.clearUserInfo()
+      router.replace('/login')
+    }
+
     return Promise.reject(error);
   });
 

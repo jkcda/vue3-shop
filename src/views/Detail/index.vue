@@ -3,8 +3,10 @@ import { getDetail } from '@/apis/detail'
 import { ref, onMounted } from 'vue'
 import {useRoute} from 'vue-router'
 import DetailHot from './components/DetailHot.vue'
+import { useCartStore } from '@/stores/cartStore'
 const route = useRoute()
 const goods = ref({})
+const cartStore = useCartStore()
 const getGoods= async ()=>{
   const res= await getDetail(route.params.id)
    goods.value = res.data.result
@@ -13,6 +15,34 @@ const getGoods= async ()=>{
 onMounted(()=>{
   getGoods()
 })
+//sku规格被操作时
+let skuObj= {}
+const skuChange = (sku)=>{ 
+  skuObj = sku
+  console.log(sku)
+}
+const count = ref(1)
+const countChange = (count)=>{
+  console.log(count)
+}
+//添加购物车
+const addCart = ()=>{
+  if(skuObj.skuId){
+    //规则已经选择 触发action
+    cartStore.addCart({
+      id:goods.value.id,
+      name:goods.value.name,
+      pictures:goods.value.mainPictures[0],
+      price:goods.value.price,
+      count:count.value,
+      skuId:skuObj.skuId,
+      attrsText:skuObj.specsText,
+      selected:true
+    })
+  }else{
+    ElMessage.warning('请选择规格')
+  }
+}
 </script>
 
 <template>
@@ -86,12 +116,12 @@ onMounted(()=>{
                 </dl>
               </div>
               <!-- sku组件 -->
-              <Sku :goods="goods"/>
+              <Sku :goods="goods" @change="skuChange" />
               <!-- 数据组件 -->
-
+              <el-input-number v-model="count"  @change="countChange" />
               <!-- 按钮组件 -->
               <div>
-                <el-button size="large" class="btn">
+                <el-button size="large" class="btn" @click="addCart">
                   加入购物车
                 </el-button>
               </div>

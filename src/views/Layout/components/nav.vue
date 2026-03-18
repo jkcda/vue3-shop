@@ -1,8 +1,14 @@
 <script setup>
 import {useUserStore} from '@/stores/user'
-import {storeToRefs} from 'pinia'
-const {userInfo} = storeToRefs(useUserStore())
-
+import {useRouter} from 'vue-router'
+const router = useRouter()
+const userStore = useUserStore()
+const confirm = ()=>{
+  //清楚数据
+  userStore.clearUserInfo()
+  // 跳转登录页
+  router.replace('/login')
+}
 </script>
 
 <template>
@@ -11,10 +17,10 @@ const {userInfo} = storeToRefs(useUserStore())
       <ul>
         <!-- 多模板渲染区分登入没登入 -->
          <!-- 适配思路，登入时显示第一块，非登录时显示第二块，是否有token -->
-        <template v-if="userInfo.token">
-          <li><a href="javascript:;"><i class="iconfont icon-user"></i>{{ userInfo.account }}</a></li>
+        <template v-if="userStore.userInfo.token">
+          <li><a href="javascript:;"><i class="iconfont icon-user"></i>{{ userStore.userInfo.account }}</a></li>
           <li>
-            <el-popconfirm title="确认退出吗？" confirm-button-text="确认" cancel-button-text="取消">
+            <el-popconfirm @confirm="confirm" title="确认退出吗？" confirm-button-text="确认" cancel-button-text="取消">
               <template #reference>
                 <a href="javascript:;">退出登录</a>
               </template>

@@ -11,8 +11,12 @@ export const useUserStore = defineStore('user', () => {
           userInfo.value = res.data.result
           console.log(res.data.result)
         }
+        // 退出登入
+        const clearUserInfo = ()=>{
+            userInfo.value = {}
+        }
     // 3.return state 和 action
-    return{userInfo,getUserInfo}
+    return{userInfo,getUserInfo,clearUserInfo}
 }, {
     persist: true
 })
