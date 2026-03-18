@@ -27,8 +27,8 @@ export const useUserStore = defineStore('user', () => {
         // 退出登入
         const clearUserInfo = ()=>{
             userInfo.value = {}
-            //清空购物车
-            cartStore.clearCart()
+            // 清空购物车
+           cartStore.clearCart()
         }
     // 3.return state 和 action
     return{userInfo,getUserInfo,clearUserInfo}

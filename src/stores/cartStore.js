@@ -51,6 +51,8 @@ export const useCartStore = defineStore('cart', () => {
     const clearCart =()=>{
         cartList.value = []
     }
+  
+   
    
     // 计算属性：总件数
     const allCount = computed(() => cartList.value.reduce((a, c) => a + c.count, 0))

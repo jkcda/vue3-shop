@@ -17,7 +17,6 @@ export const insertCartAPI =async ({skuId,count}) => {
 export const findNewCartListAPI =async () => {
     return request({
         url:'/member/cart'
-        
     })
 }
 //删除
