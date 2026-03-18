@@ -1,5 +1,7 @@
 <script setup>
 import { useCartStore } from '@/stores/cartStore'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 const cartStore = useCartStore()
 </script>
 
@@ -11,7 +13,7 @@ const cartStore = useCartStore()
     <div class="layer">
       <div class="list">
         
-        <div class="item" v-for="i in cartStore.cartList" :key="i">
+        <div class="item" v-for="i in cartStore.cartList" :key="i.skuId">
           <RouterLink to="">
             <img :src="i.picture" alt="" />
             <div class="center">
@@ -34,7 +36,7 @@ const cartStore = useCartStore()
           <p>{{cartStore.allCount}}件商品</p>
           <p>&yen; {{cartStore.allPrice}} </p>
         </div>
-        <el-button size="large" type="primary" >去购物车结算</el-button>
+        <el-button size="large" type="primary" @click="router.push('/cartList')">去购物车结算</el-button>
       </div>
     </div>
 </div>

@@ -1,15 +1,15 @@
 <script setup>
 import {fetchHotGoodsAPI}  from '@/apis/detail'
-import {ref,onMounted,computed} from 'vue'
+import {ref,onMounted,computed,watch} from 'vue'
 import {useRoute} from 'vue-router'
-//设计props参数，适配不同 title 和数据
+//设计 props 参数，适配不同 title 和数据
 const props = defineProps({
   Type: {
     type: Number
   }
 })
 const TYPEMAP = {
-  1:'24小时热榜',
+  1:'24 小时热榜',
   2:'周热榜'
 }
 const title =computed(()=>{ return TYPEMAP[props.Type] })
@@ -19,11 +19,19 @@ const route=useRoute()
 const getHotList=async ()=>{
   const res =await fetchHotGoodsAPI({id:route.params.id,type:props.Type})
   hotList.value=res.data.result
+  console.log('热榜数据已更新:', res.data.result)
 }
 onMounted(()=>{
+  console.log('DetailHot 组件已挂载，当前路由 ID:', route.params.id)
   getHotList()
 })
-// 2调用接口渲染模板
+
+// 监听路由参数变化，重新获取数据
+watch(() => route.params.id, (newId, oldId) => {
+  console.log(`路由 ID 从 ${oldId} 变为 ${newId}，重新加载热榜数据`)
+  getHotList()
+})
+// 2 调用接口渲染模板
 </script>
 
 
@@ -31,7 +39,7 @@ onMounted(()=>{
   <div class="goods-hot">
     <h3>{{title}}</h3>
     <!-- 商品区块 -->
-    <RouterLink to="/" class="goods-item" v-for="item in hotList" :key="item.id">
+    <RouterLink :to="`/detail/${item.id}`" class="goods-item" v-for="item in hotList" :key="item.id">
       <img :src="item.picture" alt="" />
       <p class="name ellipsis">{{item.name}}</p>
       <p class="desc ellipsis">{{item.desc}}</p>

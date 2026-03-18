@@ -1,20 +1,30 @@
 <script setup>
 import { getDetail } from '@/apis/detail'
 import { ref, onMounted } from 'vue'
-import {useRoute} from 'vue-router'
+import {useRoute, onBeforeRouteUpdate} from 'vue-router'
 import DetailHot from './components/DetailHot.vue'
 import { useCartStore } from '@/stores/cartStore'
 const route = useRoute()
 const goods = ref({})
 const cartStore = useCartStore()
-const getGoods= async ()=>{
-  const res= await getDetail(route.params.id)
+const getGoods= async (id = route.params.id)=>{
+  console.log('获取商品详情，ID:', id)
+  const res= await getDetail(id)
    goods.value = res.data.result
-   console.log(233,goods.value)
+   console.log('商品详情已更新:', goods.value.name)
 }
+// 监听路由参数变化，重新获取商品详情
+onBeforeRouteUpdate((to) => {
+  console.log('路由即将更新到:', to.path, '新 ID:', to.params.id)
+  getGoods(to.params.id)
+})
 onMounted(()=>{
+  console.log('详情页组件已挂载，初始 ID:', route.params.id)
   getGoods()
 })
+
+
+
 //sku规格被操作时
 let skuObj= {}
 const skuChange = (sku)=>{ 
