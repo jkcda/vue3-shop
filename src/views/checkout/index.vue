@@ -1,15 +1,28 @@
 <script setup>
-import { getCheckInfoAPI } from "@/apis/checkout"
+import { getCheckInfoAPI, createOrderAPI, createAddressAPI } from "@/apis/checkout"
 import { onMounted,ref } from "vue"
 import {useCartStore} from '@/stores/cartStore'
-import { createOrderAPI } from "@/apis/checkout"
 import { useRouter } from "vue-router"
 const router = useRouter()
 const cartStore = useCartStore()
 const checkInfo = ref({})  
 const curAddress = ref({})
 const showDialog = ref(false)
+const showDialog1 = ref(false)
 const currentCartList = ref([])
+// 添加地址表单
+const form = ref({
+  receiver: '',      // 收货人-姓名
+  contact: '',       // 收货人-联系方式
+  provinceCode: '',  // 省份编码
+  cityCode: '',      // 城市编码
+  countyCode: '',    // 地区编码
+  address: '',       // 详细地址
+  postalCode: '',    // 邮政编码
+  addressTags: '',   // 地址标签（多个用逗号分割）
+  isDefault: 0,      // 是否默认地址 0-是，1-不是
+  fullLocation: ''   // 完整地址（由地区选择器自动生成）
+})
 const getcurrentCartList = ()=>{
      currentCartList.value = cartStore.cartList.filter(item => item.selected)
      console.log(1112,currentCartList.value)
@@ -23,6 +36,14 @@ const getCheckInfo = async ()=>{
     curAddress.value = item
 }
 const activeAddress = ref({})
+// 地区选择 - 注释掉，不再需要
+// const selectedRegion = ref([])
+// 存储完整的地区选项数据（用于获取名称） - 注释掉，不再需要
+// // 地址标签相关
+const addressTags = ref([])
+const inputVisible = ref(false)
+const inputValue = ref('')
+const InputRef = ref(null)
 //切换地址
 const switchAddress = (item)=>{
     console.log(211,item)
@@ -30,6 +51,86 @@ const switchAddress = (item)=>{
     //console.log(activeAddress.value)
     
 }
+
+
+// 添加地址标签
+const showInput = () => {
+  inputVisible.value = true
+  setTimeout(() => {
+    InputRef.value?.focus()
+  }, 100)
+}
+
+const handleInputConfirm = () => {
+  if (inputValue.value) {
+    addressTags.value.push(inputValue.value)
+    form.value.addressTags = addressTags.value.join(',')
+  }
+  inputVisible.value = false
+  inputValue.value = ''
+}
+
+const handleCloseTag = (tag) => {
+  addressTags.value = addressTags.value.filter(t => t !== tag)
+  form.value.addressTags = addressTags.value.join(',')
+}
+
+//添加地址
+const handleAddAddress = async () => {
+  // 验证必填字段
+  if (!form.value.receiver || !form.value.contact) {
+    alert('请填写收货人和联系方式')
+    return
+  }
+  
+  if (!form.value.provinceCode || !form.value.cityCode || !form.value.countyCode) {
+    alert('请填写省份编码、城市编码、地区编码')
+    return
+  }
+  
+  if (!form.value.fullLocation) {
+    alert('请填写完整地址')
+    return
+  }
+  
+  if (!form.value.address) {
+    alert('请填写详细地址')
+    return
+  }
+  
+  // 将地址标签数组转为逗号分隔的字符串
+  form.value.addressTags = addressTags.value.join(',')
+  
+  console.log('提交地址数据:', form.value)
+  
+  // 调用添加地址 API
+  const res = await createAddressAPI(form.value)
+  console.log('创建成功:', res)
+  
+  showDialog1.value = false
+  // 刷新地址列表
+  await getCheckInfo()
+  // 重置表单
+  resetForm()
+}
+
+// 重置表单
+const resetForm = () => {
+  form.value = {
+    receiver: '',
+    contact: '',
+    provinceCode: '',
+    cityCode: '',
+    countyCode: '',
+    address: '',
+    postalCode: '',
+    addressTags: '',
+    isDefault: 0,
+    fullLocation: ''
+  }
+  addressTags.value = []
+}
+
 const confirm = ()=>{
     curAddress.value = activeAddress.value
     showDialog.value = false
@@ -92,7 +193,7 @@ onMounted(()=>{
             </div>
             <div class="action">
               <el-button size="large" @click="showDialog = true">切换地址</el-button>
-              <el-button size="large" @click="addFlag = true">添加地址</el-button>
+              <el-button size="large" @click="showDialog1 = true">添加地址</el-button>
             </div>
           </div>
         </div>
@@ -186,6 +287,78 @@ onMounted(()=>{
     <span class="dialog-footer">
       <el-button>取消</el-button>
       <el-button type="primary" @click="confirm">确定</el-button>
+    </span>
+    </template>
+</el-dialog>
+<!-- 添加地址 -->
+ <el-dialog title="添加收货地址" v-model="showDialog1" width="30%" center>
+    <div>
+    <el-form :model="form" label-width="auto" style="max-width: 600px">
+      <el-form-item label="收货人">
+        <el-input v-model="form.receiver" placeholder="请输入收货人姓名" />
+      </el-form-item>
+      <el-form-item label="联系方式">
+        <el-input v-model="form.contact" placeholder="请输入手机号码" maxlength="11" />
+      </el-form-item>
+      <el-form-item label="省份编码">
+        <el-input v-model="form.provinceCode" placeholder="请输入省份编码" />
+      </el-form-item>
+      <el-form-item label="城市编码">
+        <el-input v-model="form.cityCode" placeholder="请输入城市编码" />
+      </el-form-item>
+      <el-form-item label="地区编码">
+        <el-input v-model="form.countyCode" placeholder="请输入地区编码" />
+      </el-form-item>
+      <el-form-item label="完整地址">
+        <el-input v-model="form.fullLocation" placeholder="请输入完整地址（如：北京市北京市东城区）" />
+      </el-form-item>
+      <el-form-item label="详细地址">
+        <el-input 
+          v-model="form.address" 
+          type="textarea" 
+          placeholder="请输入详细地址"
+          :rows="3"
+        />
+      </el-form-item>
+      <el-form-item label="邮政编码">
+        <el-input v-model="form.postalCode" placeholder="请输入邮政编码" maxlength="6" />
+      </el-form-item>
+      <el-form-item label="地址标签">
+        <el-tag
+          v-for="tag in addressTags"
+          :key="tag"
+          closable
+          :disable-transitions="false"
+          @close="handleCloseTag(tag)"
+          style="margin-right: 5px; margin-bottom: 5px;"
+        >
+          {{ tag }}
+        </el-tag>
+        <el-input
+          v-if="inputVisible"
+          ref="InputRef"
+          v-model="inputValue"
+          style="width: 150px; vertical-align: top;"
+          size="small"
+          @keyup.enter="handleInputConfirm"
+          @blur="handleInputConfirm"
+        />
+        <el-button v-else class="button-new-tag" size="small" @click="showInput">
+          + 添加标签
+        </el-button>
+      </el-form-item>
+      <el-form-item label="设为默认">
+        <el-radio-group v-model="form.isDefault">
+          <el-radio :value="0">是</el-radio>
+          <el-radio :value="1">否</el-radio>
+        </el-radio-group>
+      </el-form-item>
+    </el-form>
+    </div>
+    <template #footer>
+    <span class="dialog-footer">
+      <el-button @click="showDialog1 = false">取消</el-button>
+      <el-button type="primary" @click="handleAddAddress">确定</el-button>
     </span>
     </template>
 </el-dialog>

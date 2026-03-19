@@ -15,3 +15,10 @@ export const createOrderAPI = (data) =>{
         data
     })
 }
+export const createAddressAPI = (data) =>{
+    return request({
+        url:'/member/address',
+        method:'POST',
+        data
+    })
+}
