@@ -24,6 +24,12 @@ const getOrderList = async()=>{
   console.log(999,orderList.value.length)
   
 }
+const tabChange = (type)=>{
+  console.log(type)
+  params.value.orderState = type
+  getOrderList()
+}
+
 onMounted(()=>{
   getOrderList()
 })
@@ -31,7 +37,7 @@ onMounted(()=>{
 
 <template>
   <div class="order-container">
-    <el-tabs>
+    <el-tabs @tab-change="tabChange">
       <!-- tab切换 -->
       <el-tab-pane v-for="item in tabTypes" :key="item.name" :label="item.label" />
 
