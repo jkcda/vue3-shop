@@ -2,21 +2,24 @@
 
 import {defineStore} from 'pinia'
 import {ref, computed} from 'vue'
-import {useUserStore} from './userStore'
 import {insertCartAPI, findNewCartListAPI, delCartListAPI} from '@/apis/cartList'
 
 
 export const useCartStore = defineStore('cart', () => {
     const cartList = ref([])
-    const userStore = useUserStore()
-    const isLogin =computed(()=> userStore.userInfo.token)
-     //获取最新购物车列表action
+    
+     //获取最新购物车列表 action
     const updateCartList = async () =>{
         const res = await findNewCartListAPI()
         cartList.value = res.data.result
     }
     // 添加商品到购物车
     const addCart = async (goods) => {
+        // 在函数内部调用 useUserStore
+        const {useUserStore} = await import('@/stores/userStore')
+        const userStore = useUserStore()
+        const isLogin = computed(()=> userStore.userInfo.token)
+        
         if(isLogin.value){
             const {skuId, count}= goods
             await insertCartAPI({skuId,count})
@@ -36,12 +39,17 @@ export const useCartStore = defineStore('cart', () => {
     
     // 删除购物车商品
     const delCart = async (skuId) => {
+        // 在函数内部调用 useUserStore
+        const {useUserStore} = await import('@/stores/userStore')
+        const userStore = useUserStore()
+        const isLogin = computed(()=> userStore.userInfo.token)
+        
         if(isLogin.value){
             // 调用接口实现
             await delCartListAPI([skuId])
             updateCartList()
         }else{
-            //还可以使用fliter实现
+            //还可以使用 fliter 实现
             const index = cartList.value.findIndex((item) => item.skuId === skuId)
             cartList.value.splice(index, 1)
         }
@@ -60,7 +68,7 @@ export const useCartStore = defineStore('cart', () => {
     const allPrice = computed(() => cartList.value.reduce((a, c) => a + c.count * c.price, 0))
 
     const singleCheck= (skuId, selected)=>{
-        //通过id找到要修改那一项，改为传过来的selected
+        //通过 id 找到要修改那一项，改为传过来的 selected
         const item = cartList.value.find((item) => item.skuId === skuId)
         item.selected = selected
     }
